@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: 3D Anisotropic Calderon Logarithmic Stability Near the Identity, Modulo Gauge
-  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of unconditional logarithmic stability for the 3D anisotropic Calderon inverse conductivity problem near the identity metric, modulo diffeomorphism gauge: for every L > 0 there exist delta_1, C > 0 such that for every C^18-small perturbation P (delta <= delta_1) vanishing off Q_L with 1 + P uniformly elliptic (1/2, 2) and weak H^1(Q_L) DtN gap <= eps against the identity metric, there is a C^3 diffeomorphism (F, G) of Q_(L+1) fixing the outside of Q_(L+1/2) such that eps = 0 implies F_*(1 + P) = 1 everywhere and eps < 1 implies integral |F_*(1 + P) - 1|_F^2 <= C * eps + C * delta^2 / (log(1/eps))^5, together with non-vacuity and a non-trivial smooth bump perturbation witness (P 0 != 0).'
+  name: 3D Anisotropic Calderon Logarithmic Stability Near the Identity, Modulo Boundary-Fixing Gauge
+  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of unconditional logarithmic stability for the 3D anisotropic Calderon inverse conductivity problem near the identity metric, modulo a diffeomorphism gauge fixing the measured cube boundary pointwise (Theorem B) as well as with a sharper linear-in-eps term on Q_(L+1/2) (Theorem A): for every L > 0 there exist delta_1, C > 0 such that for every C^18-small perturbation P (delta <= delta_1) vanishing off Q_L with 1 + P uniformly elliptic (1/2, 2) and weak H^1(Q_L) DtN gap <= eps against 1, there exists a C^3 diffeomorphism (F, G) of Q_(L+1) fixing dQ_L pointwise (F(x) = x wherever |x_j| >= L/2, mapping Q_L onto itself) such that eps = 0 implies F_*(1 + P) = 1 everywhere and eps < 1 implies integral |F_*(1 + P) - 1|_F^2 <= C * eps^(1/90) + C * delta^2 / (log(1/eps))^5, together with Theorem A (C * eps + C * delta^2 / (log(1/eps))^5) and smooth bump non-vacuity.'
   authors:
   - Skyler Niedzielski
   license: Apache-2.0
@@ -25,7 +25,7 @@ sources:
   location: Communications on Pure and Applied Mathematics 42 (1989), no. 8, 1097-1112; doi:10.1002/cpa.3160420804
   relationship: adapts
   author_endorsement: n/a
-  note: Adapts the diffeomorphism pushforward invariance and anisotropic Calderon framework in 3D to unconditional logarithmic stability near the Euclidean identity metric modulo gauge, without assuming real-analyticity.
+  note: Adapts the diffeomorphism pushforward invariance and anisotropic Calderon framework in 3D to unconditional logarithmic stability near the Euclidean identity metric modulo a boundary-fixing diffeomorphism gauge (F|_{dQ_L} = id), without assuming real-analyticity.
 - title: Stable determination of conductivity by boundary measurements
   authors:
   - Giovanni Alessandrini
@@ -33,7 +33,7 @@ sources:
   location: Applicable Analysis 27 (1988), no. 1-3, 153-172; doi:10.1080/00036818808839730
   relationship: adapts
   author_endorsement: n/a
-  note: Adapts Alessandrini weak H^1 identity and CGO frequency-splitting logarithmic stability to anisotropic matrix perturbations 1 + P near the identity on the 3D cube Q_L, yielding L^2 stability modulo a compactly supported C^3 gauge diffeomorphism with rate C * eps + C * delta^2 / (log(1/eps))^5.
+  note: Adapts weak H^1 Alessandrini stability and CGO frequency-splitting logarithmic stability to anisotropic matrix perturbations 1 + P near the identity on Q_L, yielding L^2 stability modulo a boundary-fixing C^3 gauge diffeomorphism.
 - title: A global uniqueness theorem for an inverse boundary value problem
   authors:
   - John Sylvester
@@ -45,7 +45,7 @@ sources:
   note: Uses complex geometrical optics solutions and Fourier frame recovery in 3D to control the pushforward conductivity defect D_*(1 + P) - 1 from the weak H^1(Q_L) DtN gap.
 completeness:
   scope: complete
-  note: All 3 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
+  note: All 4 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -61,11 +61,11 @@ automation:
       wall_time: not tracked
       spend_usd: subscription-based
       hardware: cloud Linux VM
-    prompting_notes: Formalized weak H^1 DtN gap and Alessandrini identity on Q_L, harmonic gauge construction with linear-in-eps divergence error, anisotropic CGO existence near the identity on a twisted box, three-zone frequency split, unconditional logarithmic stability modulo gauge, and smooth bump non-vacuity.
+    prompting_notes: Formalized weak H^1 DtN gap and Alessandrini identity on Q_L, harmonic gauge with linear-in-eps divergence error, exterior collar interpolation and ray transfer for boundary-fixing gauge cutoffs, anisotropic CGO existence near the identity, three-zone frequency split, unconditional logarithmic stability with boundary-fixing gauge, and smooth bump non-vacuity.
   spend_usd: subscription-based
   notes: Directed and maintained by Skyler Niedzielski using AI coding agents.
 fidelity:
-  divergences: 'None between Palomar.Challenge and Palomar.Solution. Scope notes: stability is proved at the identity reference metric 1 (not two-sided between two general near-identity metrics); the perturbation P is C^18-small and vanishes outside Q_L (so boundary determination is not needed); and the gauge diffeomorphism (F, G) is the identity outside Q_(L+1/2) (so it may move dQ_L).'
+  divergences: 'None between Palomar.Challenge and Palomar.Solution. Scope notes: stability is proved at the identity reference metric 1 (not two-sided between two general near-identity metrics), and the perturbation P is C^18-small and vanishes outside Q_L. Theorem B produces a diffeomorphism fixing dQ_L pointwise (mapping Q_L onto itself) with Holder error eps^(1/90) plus the dominating logarithmic term C * delta^2 / (log(1/eps))^5; Theorem A gives linear error C * eps with the gauge fixing the outside of Q_(L+1/2).'
 review:
   status: self-assessed
   reviewers:
@@ -74,7 +74,12 @@ review:
 alignment:
   namespace: AnisotropicCalderonLogStability3DChallenge
   statements:
-  - source: Unconditional 3D anisotropic Calderon logarithmic stability near the identity, modulo gauge
+  - source: Unconditional 3D anisotropic Calderon log stability near 1 with a gauge fixing dQ_L pointwise (Theorem B)
+    lean: AnisotropicCalderonLogStability3DChallenge.anisotropic_calderon_log_stability_boundary_fixing_gauge_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges weak H^1 DtN gap and CubeDiffeo to NearConstantGaugeFix3D.log_stability_fix_uncond.
+  - source: Unconditional 3D anisotropic Calderon log stability near 1 with linear-in-eps term (Theorem A)
     lean: AnisotropicCalderonLogStability3DChallenge.anisotropic_calderon_log_stability_near_identity_3d
     module: Palomar.Solution
     status: proved

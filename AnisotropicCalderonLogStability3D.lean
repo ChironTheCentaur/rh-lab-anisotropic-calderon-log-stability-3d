@@ -5,3 +5,4 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 module
 
 public import MathlibExt.Analysis.Scattering.NearConstantLogStability3D
+public import MathlibExt.Analysis.Scattering.NearConstantGaugeFix3D

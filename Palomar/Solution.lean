@@ -6,6 +6,7 @@ module
 
 public import Mathlib
 import MathlibExt.Analysis.Scattering.NearConstantLogStability3D
+import MathlibExt.Analysis.Scattering.NearConstantGaugeFix3D
 
 set_option autoImplicit false
 @[expose] public section
@@ -15,39 +16,43 @@ namespace AnisotropicCalderonLogStability3DChallenge
 open MeasureTheory Metric Set Matrix Real
 open scoped BigOperators RealInnerProductSpace
 
+abbrev Rd (d : ℕ) := EuclideanSpace ℝ (Fin d)
 abbrev R3 := EuclideanSpace ℝ (Fin 3)
-abbrev AnisoMatR (d : ℕ) := EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ
 abbrev b3 : OrthonormalBasis (Fin 3) ℝ R3 := EuclideanSpace.basisFun (Fin 3) ℝ
+abbrev AnisoMatR (d : ℕ) := Rd d → Matrix (Fin d) (Fin d) ℝ
 
-def boxSetND {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (EuclideanSpace ℝ (Fin d))) (L : ℝ) :
-    Set (EuclideanSpace ℝ (Fin d)) :=
-  {x | ∀ j : Fin d, ⟪b j, x⟫ ∈ Ioc (-L / 2) (L / 2)}
-
-noncomputable def gradVec {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ)
-    (x : EuclideanSpace ℝ (Fin d)) : Fin d → ℝ :=
+def boxCoordEquiv {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (Rd d)) : (Fin d → ℝ) ≃ᵐ Rd d :=
+  (MeasurableEquiv.toLp 2 (Fin d → ℝ)).trans b.repr.symm.toHomeomorph.toMeasurableEquiv
+def boxCube (d : ℕ) (L : ℝ) : Set (Fin d → ℝ) :=
+  Set.univ.pi fun _ : Fin d => Set.Ioc (-L / 2) (L / 2)
+def boxPoint {m : ℕ} (b : OrthonormalBasis (Fin (m + 1)) ℝ (Rd (m + 1))) (j : Fin (m + 1))
+    (t : ℝ) (y : Fin m → ℝ) : Rd (m + 1) :=
+  boxCoordEquiv b (j.insertNth t y)
+def boxSetND {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (Rd d)) (L : ℝ) : Set (Rd d) :=
+  {x : Rd d | ∀ j : Fin d, ⟪b j, x⟫ ∈ Set.Ioc (-L / 2) (L / 2)}
+noncomputable def gradVec {d : ℕ} (u : Rd d → ℝ) (x : Rd d) : Fin d → ℝ :=
   fun i => fderiv ℝ u x (EuclideanSpace.single i 1)
+def VanishesBoxBdryR (L : ℝ) (e : R3 → ℝ) : Prop :=
+  ∀ (j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
+    e (boxPoint b3 j (L / 2) y) = 0 ∧ e (boxPoint b3 j (-L / 2) y) = 0
 
-def IsAnisoElliptic {d : ℕ} (c_min C_max : ℝ) (A : AnisoMatR d) : Prop :=
-  ∀ x, (A x).IsSymm ∧ ∀ v : Fin d → ℝ,
-    c_min * (∑ i : Fin d, v i ^ 2) ≤ dotProduct v ((A x).mulVec v) ∧
-    dotProduct v ((A x).mulVec v) ≤ C_max * (∑ i : Fin d, v i ^ 2)
+noncomputable abbrev μBox3 (L : ℝ) : Measure R3 := volume.restrict (boxSetND b3 L)
+noncomputable abbrev H1Ambient (L : ℝ) := Lp (EuclideanSpace ℝ (Fin 4)) 2 (μBox3 L)
 
-noncomputable def μBox3 (L : ℝ) : Measure R3 := Measure.restrict volume (boxSetND b3 L)
-abbrev H1Ambient (L : ℝ) := Lp (EuclideanSpace ℝ (Fin 4)) 2 (μBox3 L)
-
-def VanishesBoxBdryR (L : ℝ) (φ : R3 → ℝ) : Prop :=
-  ∀ x : R3, (∀ i, |x i| ≤ L / 2) → (∃ i, |x i| = L / 2) → φ x = 0
-
+noncomputable def jet4 (u : R3 → ℝ) (x : R3) : EuclideanSpace ℝ (Fin 4) :=
+  WithLp.toLp 2 (fun k : Fin 4 => Fin.cases (u x) (fun j : Fin 3 => gradVec u x j) k)
 def IsH1Jet (L : ℝ) (u : R3 → ℝ) (U : H1Ambient L) : Prop :=
-  ∀ᵐ x ∂(μBox3 L), U x = WithLp.toLp 2 ![u x, gradVec u x 0, gradVec u x 1, gradVec u x 2]
+  (U : R3 → EuclideanSpace ℝ (Fin 4)) =ᵐ[μBox3 L] jet4 u
 
 def H1Box3 (L : ℝ) : Set (H1Ambient L) :=
-  {U | ∀ (φ : R3 → ℝ), ContDiff ℝ 2 φ → VanishesBoxBdryR L φ → ∀ j : Fin 3,
-    ∫ x, ((U x : EuclideanSpace ℝ (Fin 4)) 0 * gradVec φ x j +
-      (U x : EuclideanSpace ℝ (Fin 4)) j.succ * φ x) ∂(μBox3 L) = 0}
+  { U : H1Ambient L |
+    ∀ (φ : R3 → ℝ), ContDiff ℝ 2 φ → VanishesBoxBdryR L φ → ∀ j : Fin 3,
+      ∫ x, ((U x : EuclideanSpace ℝ (Fin 4)) 0 * gradVec φ x j +
+            (U x : EuclideanSpace ℝ (Fin 4)) j.succ * φ x) ∂(μBox3 L) = 0 }
 
 def H10Box3 (L : ℝ) : Set (H1Ambient L) :=
-  closure {U : H1Ambient L | ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e U}
+  closure { U : H1Ambient L |
+    ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e U }
 
 noncomputable def h1AnisoBilin (L : ℝ) (A : AnisoMatR 3) (U V : H1Ambient L) : ℝ :=
   ∫ x, dotProduct (fun i : Fin 3 => (U x : EuclideanSpace ℝ (Fin 4)) i.succ)
@@ -55,6 +60,11 @@ noncomputable def h1AnisoBilin (L : ℝ) (A : AnisoMatR 3) (U V : H1Ambient L) :
 
 def IsWeakH1AnisoHarmonic (L : ℝ) (A : AnisoMatR 3) (U : H1Ambient L) : Prop :=
   U ∈ H1Box3 L ∧ ∀ E ∈ H10Box3 L, h1AnisoBilin L A U E = 0
+
+def IsAnisoElliptic {d : ℕ} (c_min C_max : ℝ) (A : AnisoMatR d) : Prop :=
+  ∀ x, (A x).IsSymm ∧ ∀ v : Fin d → ℝ,
+    c_min * (∑ i : Fin d, v i ^ 2) ≤ dotProduct v ((A x).mulVec v) ∧
+    dotProduct v ((A x).mulVec v) ≤ C_max * (∑ i : Fin d, v i ^ 2)
 
 def HasWeakH1DtNGapLe (L : ℝ) (A B : AnisoMatR 3) (ε : ℝ) : Prop :=
   ∀ G H U₁ U₂ : H1Ambient L,
@@ -186,9 +196,18 @@ private lemma mem_H10Box3_iff {L : ℝ} (hL : 0 < L) (U : H1Ambient L) :
         ⟨e, he, hb, rfl⟩, (eq_embH1_of_isH1Jet hL (he.of_le (by norm_num)) hjet).symm⟩
     · rintro ⟨W, ⟨e, he, hb, rfl⟩, rfl⟩
       exact ⟨e, he, hb, isH1Jet_embH1 hL (he.of_le (by norm_num))⟩
-  have hcl_eq := congrArg closure hset
-  change U' ∈ closure _ ↔ _
-  rw [hcl_eq]; exact mem_closure_ext_h10Pre_iff hL U'
+  have hcl_eq : closure ({ V : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L |
+        ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e V }) =
+      closure (Subtype.val '' (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h10Pre L hL :
+        Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L))) :=
+    congrArg closure hset
+  have hiff : U' ∈ closure ({ V : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L |
+        ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e V }) ↔
+      ∃ hU : U' ∈ MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L,
+        (⟨U', hU⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) ∈
+          MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H10Box3 L hL := by
+    rw [hcl_eq]; exact mem_closure_ext_h10Pre_iff hL U'
+  exact hiff
 
 private lemma isWeakH1AnisoHarmonic_iff {L : ℝ} (hL : 0 < L) (A : AnisoMatR 3) (U : H1Ambient L) :
     IsWeakH1AnisoHarmonic L A U ↔
@@ -253,6 +272,31 @@ private lemma fromExtCubeDiffeo {L : ℝ}
   ⟨D.smooth_F, D.smooth_G, D.left_inv, D.right_inv, D.K, D.compact, D.inside, D.fix⟩
 
 end H1Bridge
+
+theorem anisotropic_calderon_log_stability_boundary_fixing_gauge_3d {L : ℝ} (hL : 0 < L) :
+    ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∃ C : ℝ, 0 < C ∧
+      ∀ (δ ε : ℝ) (P : AnisoMatR 3),
+        (∀ i j, Continuous fun x => (1 + P x) i j) →
+        IsAnisoElliptic (1 / 2) 2 (fun x => 1 + P x) →
+        δ ≤ δ₁ → MSmall 18 δ P → (∀ x, x ∉ boxSetND b3 L → P x = 0) → 0 ≤ ε →
+        HasWeakH1DtNGapLe L (fun x => 1 + P x) (fun _ => 1) ε →
+        ∃ F G : R3 → R3, IsCubeDiffeo (L + 1) F G ∧
+          (∀ x : R3, (∃ j, L / 2 ≤ |x j|) → F x = x) ∧
+          (ε = 0 → ∀ y, pushforwardAniso G F (fun x => 1 + P x) y = 1) ∧
+          (ε < 1 → ∫ y, frobSq (pushforwardAniso G F (fun x => 1 + P x) y - 1) ≤
+            C * ε ^ ((1 : ℝ) / 90) + C * δ ^ 2 / Real.log ε⁻¹ ^ 5) := by
+  obtain ⟨δ₁, hδ₁, C, hC, hmain⟩ :=
+    MathlibExt.Analysis.Scattering.NearConstantGaugeFix3D.log_stability_fix_uncond hL
+  refine ⟨δ₁, hδ₁, C, hC, fun δ ε P hPc hE hδ hMS hsupp hε hgap => ?_⟩
+  have h1c : ∀ i j : Fin 3, Continuous fun _ : R3 => (1 : Matrix (Fin 3) (Fin 3) ℝ) i j :=
+    fun _ _ => continuous_const
+  have hE1 : MathlibExt.Analysis.Scattering.AnisotropicCalderon3D.IsAnisoElliptic (1 / 2) 2
+      (fun _ : R3 => (1 : Matrix (Fin 3) (Fin 3) ℝ)) :=
+    MathlibExt.Analysis.Scattering.NearConstantLogStability3D.isAnisoElliptic_one'
+  obtain ⟨D, hfix, hzero, hlog⟩ :=
+    hmain δ ε P hPc h1c hE hE1 hδ hMS hsupp hε
+      ((gapLe_iff hL (by norm_num : (0 : ℝ) < 1 / 2) hPc h1c hE hE1 ε).mp hgap)
+  exact ⟨D.F, D.G, fromExtCubeDiffeo D, hfix, hzero, hlog⟩
 
 theorem anisotropic_calderon_log_stability_near_identity_3d {L : ℝ} (hL : 0 < L) :
     ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∃ C : ℝ, 0 < C ∧
