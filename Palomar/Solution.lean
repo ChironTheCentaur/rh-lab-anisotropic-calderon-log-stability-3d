@@ -7,6 +7,8 @@ module
 public import Mathlib
 import MathlibExt.Analysis.Scattering.NearConstantLogStability3D
 import MathlibExt.Analysis.Scattering.NearConstantGaugeFix3D
+import MathlibExt.Analysis.Scattering.CubeDiffeoPush3D
+import MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D
 
 set_option autoImplicit false
 @[expose] public section
@@ -271,6 +273,29 @@ private lemma fromExtCubeDiffeo {L : ℝ}
     IsCubeDiffeo L D.F D.G :=
   ⟨D.smooth_F, D.smooth_G, D.left_inv, D.right_inv, D.K, D.compact, D.inside, D.fix⟩
 
+private lemma integrable_frobSq_push_sub_one {L δ : ℝ} {P : AnisoMatR 3}
+    (hMS : MSmall 18 δ P) (hsupp : ∀ x, x ∉ boxSetND b3 L → P x = 0)
+    (D : MathlibExt.Analysis.Scattering.CubeDiffeoPush3D.CubeDiffeo (L + 1)) :
+    Integrable (fun y => frobSq (pushforwardAniso D.G D.F (fun x => 1 + P x) y - 1)) volume := by
+  have hcd : ∀ i j : Fin 3, ContDiff ℝ 1 (fun x => ((1 : Matrix (Fin 3) (Fin 3) ℝ) + P x) i j) :=
+    fun i j => contDiff_const.add ((hMS i j).1.of_le (by norm_num))
+  have hcont : Continuous (fun y => frobSq (D.push (fun x => 1 + P x) y - 1)) := by
+    unfold frobSq
+    refine continuous_finset_sum _ fun i _ => continuous_finset_sum _ fun j _ => ?_
+    exact ((D.contDiff_push hcd i j).continuous.sub continuous_const).pow 2
+  have hcs : HasCompactSupport (fun y => frobSq (D.push (fun x => 1 + P x) y - 1)) := by
+    refine HasCompactSupport.of_support_subset_isCompact
+      (D.compact.union (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.isCompact_closedBox3 L))
+      fun y hy => ?_
+    by_contra hnot
+    have hnotK : y ∉ D.K := fun h => hnot (Or.inl h)
+    have hnotB : y ∉ boxSetND b3 L := fun h =>
+      hnot (Or.inr (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.boxSetND_subset_closedBox3 L h))
+    have hval : D.push (fun x => 1 + P x) y = 1 := by
+      rw [D.push_of_not_mem (fun x => 1 + P x) hnotK, hsupp y hnotB, add_zero]
+    exact hy (by simp [hval, sub_self, frobSq])
+  exact hcont.integrable_of_hasCompactSupport hcs
+
 end H1Bridge
 
 theorem anisotropic_calderon_log_stability_boundary_fixing_gauge_3d {L : ℝ} (hL : 0 < L) :
@@ -282,6 +307,7 @@ theorem anisotropic_calderon_log_stability_boundary_fixing_gauge_3d {L : ℝ} (h
         HasWeakH1DtNGapLe L (fun x => 1 + P x) (fun _ => 1) ε →
         ∃ F G : R3 → R3, IsCubeDiffeo (L + 1) F G ∧
           (∀ x : R3, (∃ j, L / 2 ≤ |x j|) → F x = x) ∧
+          Integrable (fun y => frobSq (pushforwardAniso G F (fun x => 1 + P x) y - 1)) volume ∧
           (ε = 0 → ∀ y, pushforwardAniso G F (fun x => 1 + P x) y = 1) ∧
           (ε < 1 → ∫ y, frobSq (pushforwardAniso G F (fun x => 1 + P x) y - 1) ≤
             C * ε ^ ((1 : ℝ) / 90) + C * δ ^ 2 / Real.log ε⁻¹ ^ 5) := by
@@ -296,7 +322,7 @@ theorem anisotropic_calderon_log_stability_boundary_fixing_gauge_3d {L : ℝ} (h
   obtain ⟨D, hfix, hzero, hlog⟩ :=
     hmain δ ε P hPc h1c hE hE1 hδ hMS hsupp hε
       ((gapLe_iff hL (by norm_num : (0 : ℝ) < 1 / 2) hPc h1c hE hE1 ε).mp hgap)
-  exact ⟨D.F, D.G, fromExtCubeDiffeo D, hfix, hzero, hlog⟩
+  exact ⟨D.F, D.G, fromExtCubeDiffeo D, hfix, integrable_frobSq_push_sub_one hMS hsupp D, hzero, hlog⟩
 
 theorem anisotropic_calderon_log_stability_near_identity_3d {L : ℝ} (hL : 0 < L) :
     ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∃ C : ℝ, 0 < C ∧
@@ -307,6 +333,7 @@ theorem anisotropic_calderon_log_stability_near_identity_3d {L : ℝ} (hL : 0 < 
         HasWeakH1DtNGapLe L (fun x => 1 + P x) (fun _ => 1) ε →
         ∃ F G : R3 → R3, IsCubeDiffeo (L + 1) F G ∧
           (∀ x : R3, (∃ j, (L + 1 / 2) / 2 ≤ |x j|) → F x = x) ∧
+          Integrable (fun y => frobSq (pushforwardAniso G F (fun x => 1 + P x) y - 1)) volume ∧
           (ε = 0 → ∀ y, pushforwardAniso G F (fun x => 1 + P x) y = 1) ∧
           (ε < 1 → ∫ y, frobSq (pushforwardAniso G F (fun x => 1 + P x) y - 1) ≤
             C * ε + C * δ ^ 2 / Real.log ε⁻¹ ^ 5) := by
@@ -321,7 +348,7 @@ theorem anisotropic_calderon_log_stability_near_identity_3d {L : ℝ} (hL : 0 < 
   obtain ⟨D, hfix, hzero, hlog⟩ :=
     hmain δ ε P hPc h1c hE hE1 hδ hMS hsupp hε
       ((gapLe_iff hL (by norm_num : (0 : ℝ) < 1 / 2) hPc h1c hE hE1 ε).mp hgap)
-  exact ⟨D.F, D.G, fromExtCubeDiffeo D, hfix, hzero, hlog⟩
+  exact ⟨D.F, D.G, fromExtCubeDiffeo D, hfix, integrable_frobSq_push_sub_one hMS hsupp D, hzero, hlog⟩
 
 theorem anisotropic_calderon_log_stability_hypotheses_nonvacuous_3d {L : ℝ} (hL : 0 < L)
     {δ : ℝ} (hδ : 0 < δ) :
@@ -337,16 +364,25 @@ theorem anisotropic_calderon_log_stability_hypotheses_nonvacuous_3d {L : ℝ} (h
 
 theorem anisotropic_calderon_log_stability_nontrivial_example_3d {L : ℝ} (hL : 0 < L) :
     ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₁ →
-      ∃ (P : AnisoMatR 3) (ε : ℝ), P 0 ≠ 0 ∧ 0 < ε ∧ ε < 1 ∧
+      ∃ (P : AnisoMatR 3) (ε : ℝ),
+        (∀ i j, Continuous fun x => (1 + P x) i j) ∧
+        IsAnisoElliptic (1 / 2) 2 (fun x => 1 + P x) ∧
+        P 0 ≠ 0 ∧ MSmall 18 δ P ∧ (∀ x, x ∉ boxSetND b3 L → P x = 0) ∧ 0 < ε ∧ ε < 1 ∧
+        HasWeakH1DtNGapLe L (fun x => 1 + P x) (fun _ => 1) ε ∧
         ∃ F G : R3 → R3, IsCubeDiffeo (L + 1) F G ∧
           (∀ x : R3, (∃ j, (L + 1 / 2) / 2 ≤ |x j|) → F x = x) ∧
+          Integrable (fun y => frobSq (pushforwardAniso G F (fun x => 1 + P x) y - 1)) volume ∧
           ∫ y, frobSq (pushforwardAniso G F (fun x => 1 + P x) y - 1) ≤
             C * ε + C * δ ^ 2 / Real.log ε⁻¹ ^ 5 := by
-  obtain ⟨δ₁, hδ₁, C, hC, hex⟩ :=
-    MathlibExt.Analysis.Scattering.NearConstantLogStability3D.log_stability_example hL
+  obtain ⟨δ₁, hδ₁, C, hC, hmain⟩ :=
+    MathlibExt.Analysis.Scattering.NearConstantLogStability3D.log_stability_uncond hL
   refine ⟨δ₁, hδ₁, C, hC, fun δ hδ hδ₁' => ?_⟩
-  obtain ⟨P, ε, hP0, hε0, hε1, D, hfix, hbound⟩ := hex δ hδ hδ₁'
-  exact ⟨P, ε, hP0, hε0, hε1, D.F, D.G, fromExtCubeDiffeo D, hfix, hbound⟩
+  obtain ⟨P, hPc, h1c, hE, hE1, ε, hP0, hMS, hsupp, hε0, hε1, hgap⟩ :=
+    MathlibExt.Analysis.Scattering.NearConstantLogStability3D.hypotheses_nonvacuous hL hδ
+  obtain ⟨D, hfix, _, hlog⟩ := hmain δ ε P hPc h1c hE hE1 hδ₁' hMS hsupp hε0.le hgap
+  exact ⟨P, ε, hPc, hE, hP0, hMS, hsupp, hε0, hε1,
+    (gapLe_iff hL (by norm_num : (0 : ℝ) < 1 / 2) hPc h1c hE hE1 ε).mpr hgap,
+    D.F, D.G, fromExtCubeDiffeo D, hfix, integrable_frobSq_push_sub_one hMS hsupp D, hlog hε1⟩
 
 end AnisotropicCalderonLogStability3DChallenge
 end

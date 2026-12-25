@@ -101,9 +101,9 @@ def frobSq (M : Matrix (Fin 3) (Fin 3) ℝ) : ℝ := ∑ i, ∑ j, M i j ^ 2
 For every `L > 0` there exist `δ₁, C > 0` such that for every `C¹⁸`-small perturbation `P` (`δ ≤ δ₁`)
 vanishing outside `Q_L` with `1 + P` uniformly elliptic `(1/2, 2)` and weak `H¹(Q_L)` DtN gap `≤ ε`
 against `1`, there exists a `C³` diffeomorphism `(F, G)` of `Q_{L+1}` **fixing the measured boundary `∂Q_L`
-pointwise (`∀ x, (∃ j, L / 2 ≤ |x j|) → F x = x`, mapping `Q_L` onto itself)** such that:
-- `ε = 0 ⇒ F_*(1 + P) = 1` everywhere, and
-- `ε < 1 ⇒ ∫ |F_*(1 + P) - 1|_F² ≤ C ε^{1/90} + C δ² / (log(1/ε))⁵`. -/
+pointwise (`∀ x, (∃ j, L / 2 ≤ |x j|) → F x = x`, mapping `Q_L` onto itself)** such that the squared
+Frobenius defect `|F_*(1 + P) - 1|_F²` is Lebesgue integrable on `ℝ³`, `ε = 0 ⇒ F_*(1 + P) = 1`
+everywhere, and `ε < 1 ⇒ ∫ |F_*(1 + P) - 1|_F² ≤ C ε^{1/90} + C δ² / (log(1/ε))⁵`. -/
 theorem anisotropic_calderon_log_stability_boundary_fixing_gauge_3d {L : ℝ} (hL : 0 < L) :
     ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∃ C : ℝ, 0 < C ∧
       ∀ (δ ε : ℝ) (P : AnisoMatR 3),
@@ -113,14 +113,16 @@ theorem anisotropic_calderon_log_stability_boundary_fixing_gauge_3d {L : ℝ} (h
         HasWeakH1DtNGapLe L (fun x => 1 + P x) (fun _ => 1) ε →
         ∃ F G : R3 → R3, IsCubeDiffeo (L + 1) F G ∧
           (∀ x : R3, (∃ j, L / 2 ≤ |x j|) → F x = x) ∧
+          Integrable (fun y => frobSq (pushforwardAniso G F (fun x => 1 + P x) y - 1)) volume ∧
           (ε = 0 → ∀ y, pushforwardAniso G F (fun x => 1 + P x) y = 1) ∧
           (ε < 1 → ∫ y, frobSq (pushforwardAniso G F (fun x => 1 + P x) y - 1) ≤
             C * ε ^ ((1 : ℝ) / 90) + C * δ ^ 2 / Real.log ε⁻¹ ^ 5) := by
   sorry
 
-/-- **Theorem A (Unconditional, Sharp Linear-in-`ε` Term): 3D Anisotropic Calderón Log Stability Near `1`:**
-With a gauge diffeomorphism fixing the outside of `Q_{L+1/2}`, yields the sharper bound
-`∫ |F_*(1 + P) - 1|_F² ≤ C ε + C δ² / (log(1/ε))⁵` (and `ε = 0 ⇒ F_*(1 + P) = 1`). -/
+/-- **Theorem A (Unconditional, Linear-in-`ε` Term vs. Theorem B's `ε^{1/90}` Term): 3D Anisotropic Calderón Log Stability Near `1`:**
+With a gauge diffeomorphism fixing the outside of `Q_{L+1/2}`, yields integrability of the squared
+Frobenius defect and the upper bound `∫ |F_*(1 + P) - 1|_F² ≤ C ε + C δ² / (log(1/ε))⁵`
+(linear in `ε`, compared to Theorem B's `ε^{1/90}` term; and `ε = 0 ⇒ F_*(1 + P) = 1`). -/
 theorem anisotropic_calderon_log_stability_near_identity_3d {L : ℝ} (hL : 0 < L) :
     ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∃ C : ℝ, 0 < C ∧
       ∀ (δ ε : ℝ) (P : AnisoMatR 3),
@@ -130,13 +132,16 @@ theorem anisotropic_calderon_log_stability_near_identity_3d {L : ℝ} (hL : 0 < 
         HasWeakH1DtNGapLe L (fun x => 1 + P x) (fun _ => 1) ε →
         ∃ F G : R3 → R3, IsCubeDiffeo (L + 1) F G ∧
           (∀ x : R3, (∃ j, (L + 1 / 2) / 2 ≤ |x j|) → F x = x) ∧
+          Integrable (fun y => frobSq (pushforwardAniso G F (fun x => 1 + P x) y - 1)) volume ∧
           (ε = 0 → ∀ y, pushforwardAniso G F (fun x => 1 + P x) y = 1) ∧
           (ε < 1 → ∫ y, frobSq (pushforwardAniso G F (fun x => 1 + P x) y - 1) ≤
             C * ε + C * δ ^ 2 / Real.log ε⁻¹ ^ 5) := by
   sorry
 
-/-- **Non-Vacuity of Hypotheses:** for every `L > 0` and `δ > 0` there exist a smooth compactly
-supported bump perturbation `P` with `P 0 ≠ 0` and a noise level `0 < ε < 1` meeting every hypothesis. -/
+/-- **Non-Vacuity of Hypotheses:** for every `L > 0` and `δ > 0` there exist a perturbation `P`
+(constructed in the proof as a smooth scalar bump) certifying entrywise `C¹⁸` regularity (`MSmall 18 δ P`),
+continuity of `1 + P`, `(1/2, 2)` ellipticity, `P 0 ≠ 0`, vanishing outside `Q_L`, and a noise level
+`0 < ε < 1` with weak `H¹(Q_L)` DtN gap `≤ ε`. -/
 theorem anisotropic_calderon_log_stability_hypotheses_nonvacuous_3d {L : ℝ} (hL : 0 < L)
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ (P : AnisoMatR 3) (ε : ℝ),
@@ -147,13 +152,21 @@ theorem anisotropic_calderon_log_stability_hypotheses_nonvacuous_3d {L : ℝ} (h
   sorry
 
 /-- **Non-Trivial Example Applying the Logarithmic Stability Estimate:** for every `L > 0` and
-`0 < δ ≤ δ₁` there exist `P` with `P 0 ≠ 0`, `0 < ε < 1`, and a gauge diffeomorphism `(F, G)`
-satisfying `∫ |F_*(1 + P) - 1|_F² ≤ C ε + C δ² / (log(1/ε))⁵`. -/
+`0 < δ ≤ δ₁` there exist `P` (constructed in the proof as a smooth scalar bump) certifying entrywise
+`C¹⁸` regularity (`MSmall 18 δ P`), continuity and `(1/2, 2)` ellipticity of `1 + P`, `P 0 ≠ 0`,
+vanishing outside `Q_L`, weak `H¹(Q_L)` DtN gap `≤ ε` (`0 < ε < 1`), and a gauge diffeomorphism `(F, G)`
+fixing the outside of `Q_{L+1/2}` whose squared Frobenius defect `|F_*(1 + P) - 1|_F²` is Lebesgue
+integrable on `ℝ³` and satisfies `∫ |F_*(1 + P) - 1|_F² ≤ C ε + C δ² / (log(1/ε))⁵`. -/
 theorem anisotropic_calderon_log_stability_nontrivial_example_3d {L : ℝ} (hL : 0 < L) :
     ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₁ →
-      ∃ (P : AnisoMatR 3) (ε : ℝ), P 0 ≠ 0 ∧ 0 < ε ∧ ε < 1 ∧
+      ∃ (P : AnisoMatR 3) (ε : ℝ),
+        (∀ i j, Continuous fun x => (1 + P x) i j) ∧
+        IsAnisoElliptic (1 / 2) 2 (fun x => 1 + P x) ∧
+        P 0 ≠ 0 ∧ MSmall 18 δ P ∧ (∀ x, x ∉ boxSetND b3 L → P x = 0) ∧ 0 < ε ∧ ε < 1 ∧
+        HasWeakH1DtNGapLe L (fun x => 1 + P x) (fun _ => 1) ε ∧
         ∃ F G : R3 → R3, IsCubeDiffeo (L + 1) F G ∧
           (∀ x : R3, (∃ j, (L + 1 / 2) / 2 ≤ |x j|) → F x = x) ∧
+          Integrable (fun y => frobSq (pushforwardAniso G F (fun x => 1 + P x) y - 1)) volume ∧
           ∫ y, frobSq (pushforwardAniso G F (fun x => 1 + P x) y - 1) ≤
             C * ε + C * δ ^ 2 / Real.log ε⁻¹ ^ 5 := by
   sorry

@@ -2,7 +2,7 @@
 version: v0.4
 project:
   name: 3D Anisotropic Calderon Logarithmic Stability Near the Identity, Modulo Boundary-Fixing Gauge
-  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of unconditional logarithmic stability for the 3D anisotropic Calderon inverse conductivity problem near the identity metric, modulo a diffeomorphism gauge fixing the measured cube boundary pointwise (Theorem B) as well as with a sharper linear-in-eps term on Q_(L+1/2) (Theorem A): for every L > 0 there exist delta_1, C > 0 such that for every C^18-small perturbation P (delta <= delta_1) vanishing off Q_L with 1 + P uniformly elliptic (1/2, 2) and weak H^1(Q_L) DtN gap <= eps against 1, there exists a C^3 diffeomorphism (F, G) of Q_(L+1) fixing dQ_L pointwise (F(x) = x wherever |x_j| >= L/2, mapping Q_L onto itself) such that eps = 0 implies F_*(1 + P) = 1 everywhere and eps < 1 implies integral |F_*(1 + P) - 1|_F^2 <= C * eps^(1/90) + C * delta^2 / (log(1/eps))^5, together with Theorem A (C * eps + C * delta^2 / (log(1/eps))^5) and smooth bump non-vacuity.'
+  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of unconditional logarithmic stability for the 3D anisotropic Calderon inverse conductivity problem near the identity metric, modulo a diffeomorphism gauge fixing the measured cube boundary pointwise (Theorem B) as well as with a linear-in-eps upper-bound term on Q_(L+1/2) (Theorem A, contrasted with Theorem B's eps^(1/90) term): for every L > 0 there exist delta_1, C > 0 such that for every C^18-small perturbation P (delta <= delta_1) vanishing off Q_L with 1 + P uniformly elliptic (1/2, 2) and weak H^1(Q_L) DtN gap <= eps against 1, there exists a C^3 diffeomorphism (F, G) of Q_(L+1) fixing dQ_L pointwise (F(x) = x wherever |x_j| >= L/2, mapping Q_L onto itself) such that eps = 0 implies F_*(1 + P) = 1 everywhere and eps < 1 implies integral |F_*(1 + P) - 1|_F^2 <= C * eps^(1/90) + C * delta^2 / (log(1/eps))^5, together with Lebesgue integrability of the squared Frobenius defect, Theorem A (C * eps + C * delta^2 / (log(1/eps))^5), and two existential witness declarations certifying C^18 regularity, support off Q_L, ellipticity, P 0 != 0, DtN gap, integrability, and the stability estimate (proved via a smooth scalar bump construction).'
   authors:
   - Skyler Niedzielski
   license: Apache-2.0
@@ -84,15 +84,15 @@ alignment:
     module: Palomar.Solution
     status: proved
     note: Bridges weak H^1 DtN gap and CubeDiffeo to NearConstantLogStability3D.log_stability_uncond.
-  - source: Non-vacuity of all hypotheses via smooth compactly supported bump perturbation P (P 0 != 0)
+  - source: Non-vacuity of all stability hypotheses (certifying C^18 bound, support in Q_L, ellipticity, P 0 != 0, and DtN gap <= eps; proved by a smooth scalar bump construction)
     lean: AnisotropicCalderonLogStability3DChallenge.anisotropic_calderon_log_stability_hypotheses_nonvacuous_3d
     module: Palomar.Solution
     status: proved
     note: Bridges to NearConstantLogStability3D.hypotheses_nonvacuous.
-  - source: Non-trivial example applying the logarithmic stability bound to a smooth bump perturbation
+  - source: Non-trivial stability example (certifying C^18 bound, support in Q_L, ellipticity, P 0 != 0, DtN gap <= eps, Lebesgue integrability of |F_*(1+P) - 1|_F^2, and the Theorem A upper bound; proved by a smooth scalar bump construction)
     lean: AnisotropicCalderonLogStability3DChallenge.anisotropic_calderon_log_stability_nontrivial_example_3d
     module: Palomar.Solution
     status: proved
-    note: Bridges to NearConstantLogStability3D.log_stability_example.
+    note: Combines NearConstantLogStability3D.hypotheses_nonvacuous, log_stability_uncond, and compact-support integrability of the squared Frobenius defect.
 acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes upstream Apache-2.0 helper modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
 related_formalizations: []
