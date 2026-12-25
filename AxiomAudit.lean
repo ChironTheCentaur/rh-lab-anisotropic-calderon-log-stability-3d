@@ -1,0 +1,11 @@
+/-
+Copyright 2026 Skyler Niedzielski.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+-/
+module
+
+public import Palomar.Solution
+
+#print axioms AnisotropicCalderonLogStability3DChallenge.anisotropic_calderon_log_stability_near_identity_3d
+#print axioms AnisotropicCalderonLogStability3DChallenge.anisotropic_calderon_log_stability_hypotheses_nonvacuous_3d
+#print axioms AnisotropicCalderonLogStability3DChallenge.anisotropic_calderon_log_stability_nontrivial_example_3d

@@ -1,0 +1,38 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "AnisotropicCalderonLogStability3DChallenge.anisotropic_calderon_log_stability_near_identity_3d",
+    "AnisotropicCalderonLogStability3DChallenge.anisotropic_calderon_log_stability_hypotheses_nonvacuous_3d",
+    "AnisotropicCalderonLogStability3DChallenge.anisotropic_calderon_log_stability_nontrivial_example_3d"
+  ],
+  "definition_names": [
+    "AnisotropicCalderonLogStability3DChallenge.R3",
+    "AnisotropicCalderonLogStability3DChallenge.AnisoMatR",
+    "AnisotropicCalderonLogStability3DChallenge.b3",
+    "AnisotropicCalderonLogStability3DChallenge.boxSetND",
+    "AnisotropicCalderonLogStability3DChallenge.gradVec",
+    "AnisotropicCalderonLogStability3DChallenge.IsAnisoElliptic",
+    "AnisotropicCalderonLogStability3DChallenge.H1Ambient",
+    "AnisotropicCalderonLogStability3DChallenge.VanishesBoxBdryR",
+    "AnisotropicCalderonLogStability3DChallenge.IsH1Jet",
+    "AnisotropicCalderonLogStability3DChallenge.H1Box3",
+    "AnisotropicCalderonLogStability3DChallenge.H10Box3",
+    "AnisotropicCalderonLogStability3DChallenge.h1AnisoBilin",
+    "AnisotropicCalderonLogStability3DChallenge.IsWeakH1AnisoHarmonic",
+    "AnisotropicCalderonLogStability3DChallenge.HasWeakH1DtNGapLe",
+    "AnisotropicCalderonLogStability3DChallenge.Small",
+    "AnisotropicCalderonLogStability3DChallenge.MSmall",
+    "AnisotropicCalderonLogStability3DChallenge.clmToMat",
+    "AnisotropicCalderonLogStability3DChallenge.pushforwardMatAt",
+    "AnisotropicCalderonLogStability3DChallenge.pushforwardAniso",
+    "AnisotropicCalderonLogStability3DChallenge.IsCubeDiffeo",
+    "AnisotropicCalderonLogStability3DChallenge.frobSq"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

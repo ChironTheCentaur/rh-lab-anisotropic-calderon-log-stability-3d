@@ -1,0 +1,18 @@
+{
+  "title": "3D Anisotropic Calderon Logarithmic Stability Near the Identity, Modulo Gauge, in Lean 4",
+  "creators": [
+    {
+      "name": "Niedzielski, Skyler"
+    }
+  ],
+  "license": "Apache-2.0",
+  "upload_type": "software",
+  "keywords": [
+    "Lean 4",
+    "Mathlib",
+    "anisotropic Calderon problem",
+    "logarithmic stability",
+    "inverse problems",
+    "CGO solutions"
+  ]
+}
