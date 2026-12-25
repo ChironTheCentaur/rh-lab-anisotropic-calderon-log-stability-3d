@@ -273,6 +273,15 @@ private lemma fromExtCubeDiffeo {L : ℝ}
     IsCubeDiffeo L D.F D.G :=
   ⟨D.smooth_F, D.smooth_G, D.left_inv, D.right_inv, D.K, D.compact, D.inside, D.fix⟩
 
+private lemma cont_finset_sum {ι : Type*} (s : Finset ι) {f : ι → R3 → ℝ}
+    (hf : ∀ i ∈ s, Continuous (f i)) : Continuous fun x => ∑ i ∈ s, f i x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using continuous_const
+  | insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
+
 private lemma integrable_frobSq_push_sub_one {L δ : ℝ} {P : AnisoMatR 3}
     (hMS : MSmall 18 δ P) (hsupp : ∀ x, x ∉ boxSetND b3 L → P x = 0)
     (D : MathlibExt.Analysis.Scattering.CubeDiffeoPush3D.CubeDiffeo (L + 1)) :
@@ -281,7 +290,7 @@ private lemma integrable_frobSq_push_sub_one {L δ : ℝ} {P : AnisoMatR 3}
     fun i j => contDiff_const.add ((hMS i j).1.of_le (by norm_num))
   have hcont : Continuous (fun y => frobSq (D.push (fun x => 1 + P x) y - 1)) := by
     unfold frobSq
-    refine continuous_finset_sum _ fun i _ => continuous_finset_sum _ fun j _ => ?_
+    refine cont_finset_sum _ fun i _ => cont_finset_sum _ fun j _ => ?_
     exact ((D.contDiff_push hcd i j).continuous.sub continuous_const).pow 2
   have hcs : HasCompactSupport (fun y => frobSq (D.push (fun x => 1 + P x) y - 1)) := by
     refine HasCompactSupport.of_support_subset_isCompact
